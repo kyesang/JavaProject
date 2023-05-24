@@ -31,14 +31,14 @@ public class Test {
 //        testTable.show();
 
 //        5) 테이블 요약 정보를 출력한다.
-        testTable.describe();
+//        testTable.describe();
 
         Table headTable;
 
 //        5) 처음 5줄 출력 (새 테이블)
-//        testTable.head().show();
-//        headTable = testTable.head();
-//        System.out.println("identity test for head(): " + (testTable.equals(headTable) ? "Fail" : "Pass"));
+        testTable.head().show();
+        headTable = testTable.head();
+        System.out.println("identity test for head(): " + (testTable.equals(headTable) ? "Fail" : "Pass"));
 
 //        6) 지정한 처음 n줄 출력 (새 테이블)
 //        testTable.head(10).show();

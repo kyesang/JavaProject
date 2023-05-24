@@ -78,28 +78,35 @@ class TableImpl implements Table{
             string[i+1].append(String.format(i+" | %"+length+"s",columns.get(i).getHeader()));
             string[i+1].append(String.format(" |%5d non-null |",columns.get(i).count()-columns.get(i).getNullCount()));
         }
-
         for (int i=0; i<getColumnCount(); i++){
-            String str=null;
-            for (int j =0; j<getRowCount(); j++){
-                if (!columns.get(i).getValue(i).equals("null")){
-                    int a = columns.get(i).getValue(j,Integer.class);
-                }
-            }
+            if (columns.get(i).isNumericColumn()){
+                string[i+1].append("int");
+            } else string[i+1].append("String");
         }
-
         for (StringBuffer s : string)
             System.out.println(s.toString());
     }
 
     @Override
     public Table head() {
-        return null;
+        return head(5);
     }
 
     @Override
     public Table head(int lineCount) {
-        return null;
+        TableImpl headTable = new TableImpl(tableName);
+
+        for (int i = 0; i < getColumnCount(); i++) {
+            ColumnImpl column = (ColumnImpl) columns.get(i);
+            ColumnImpl headColumn = new ColumnImpl(column.getHeader());
+
+            for (int j = 0; j < lineCount && j < column.count(); j++) {
+                headColumn.col.add(column.getValue(j));
+            }
+            headTable.columns.add(headColumn);
+        }
+
+        return headTable;
     }
 
     @Override

@@ -49,12 +49,20 @@ class ColumnImpl implements Column{
 
     @Override
     public void show() {
-
     }
 
     @Override
     public boolean isNumericColumn() {
-        return false;
+        for (String str : col){
+            if (str != null) {
+                try {
+                    Double.parseDouble(str);
+                } catch (NumberFormatException e) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     @Override
