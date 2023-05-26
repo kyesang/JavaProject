@@ -4,6 +4,7 @@ import java.io.*;  //내가 추가한거
 import java.util.ArrayList;  // 추가한
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 
 class TableImpl implements Table{
@@ -12,6 +13,7 @@ class TableImpl implements Table{
     ArrayList<Column> columns = new ArrayList<>();
 
     // constructor
+    TableImpl(){this.tableName = null;}
     TableImpl(String tableName){this.tableName = tableName;}
 
     /**
@@ -37,8 +39,26 @@ class TableImpl implements Table{
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        TableImpl table = (TableImpl) o;
+        return Objects.equals(tableName, table.tableName);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(tableName);
+    }
+
+    @Override
     public String getName() {
         return tableName;
+    }
+
+    @Override
+    public String toString() {
+        return "<database." + "Table@"+ Integer.toHexString(this.hashCode()) +">";
     }
 
     @Override
@@ -61,6 +81,7 @@ class TableImpl implements Table{
 
     @Override
     public void describe() {
+        System.out.println(this);
         StringBuffer[] string = new StringBuffer[getColumnCount()+1];
         for (int i=0; i<getColumnCount()+1; i++)
             string[i] = new StringBuffer();
@@ -94,7 +115,7 @@ class TableImpl implements Table{
 
     @Override
     public Table head(int lineCount) {
-        TableImpl headTable = new TableImpl(tableName);
+        TableImpl headTable = new TableImpl();
 
         for (int i = 0; i < getColumnCount(); i++) {
             ColumnImpl column = (ColumnImpl) columns.get(i);
@@ -111,17 +132,30 @@ class TableImpl implements Table{
 
     @Override
     public Table tail() {
-        return null;
+        return tail(5);
     }
 
     @Override
     public Table tail(int lineCount) {
-        return null;
+        TableImpl tailTable = new TableImpl();
+        for (int i = 0; i<getColumnCount(); i++){
+            ColumnImpl column = (ColumnImpl) columns.get(i);
+            ColumnImpl tailColumn = new ColumnImpl(column.getHeader());
+
+            if (lineCount>column.count())
+                lineCount = column.count();
+            for (int j = column.count()-lineCount; j< column.count()    ; j++){
+                tailColumn.col.add(column.getValue(j));
+            }
+            tailTable.columns.add(tailColumn);
+        }
+        return tailTable;
     }
 
     @Override
     public Table selectRows(int beginIndex, int endIndex) {
-        return null;
+        TableImpl newTable = new TableImpl();
+        return newTable;
     }
 
     @Override
