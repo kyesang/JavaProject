@@ -5,6 +5,7 @@ import java.util.ArrayList;  // 추가한
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
 import java.util.function.Predicate;
 
 class TableImpl implements Table{
@@ -155,22 +156,61 @@ class TableImpl implements Table{
     @Override
     public Table selectRows(int beginIndex, int endIndex) {
         TableImpl newTable = new TableImpl();
+        for (int i = 0; i < getColumnCount() ; i++){
+            ColumnImpl column = (ColumnImpl) columns.get(i);
+            ColumnImpl newColumn = new ColumnImpl(column.getHeader());
+
+            for (int j = beginIndex; j<endIndex; j++){
+                newColumn.col.add(column.getValue(j));
+            }
+            newTable.columns.add(newColumn);
+        }
         return newTable;
     }
 
     @Override
     public Table selectRowsAt(int... indices) {
-        return null;
+        TableImpl newTable = new TableImpl();
+        for (int i=0; i<getColumnCount(); i++){
+            ColumnImpl column= (ColumnImpl) columns.get(i);
+            ColumnImpl newColumn = new ColumnImpl(column.getHeader());
+
+            for (int j : indices){
+                newColumn.col.add(column.getValue(j));
+            }
+            newTable.columns.add(newColumn);
+        }
+        return newTable;
     }
 
     @Override
     public Table selectColumns(int beginIndex, int endIndex) {
-        return null;
+        TableImpl newTable = new TableImpl();
+        for (int i=0; i<endIndex; i++){
+            ColumnImpl column = (ColumnImpl) columns.get(i);
+            ColumnImpl newColumn = new ColumnImpl(column.getHeader());
+
+            for (int j=0; j<column.count();j++){
+                newColumn.col.add(column.getValue(j));
+            }
+            newTable.columns.add(newColumn);
+        }
+        return newTable;
     }
 
     @Override
     public Table selectColumnsAt(int... indices) {
-        return null;
+        TableImpl newTable = new TableImpl();
+        for (int i : indices){
+            ColumnImpl column = (ColumnImpl) columns.get(i);
+            ColumnImpl newColumn = new ColumnImpl(column.getHeader());
+
+            for (int j =0 ; j<column.count();j++){
+                newColumn.col.add(column.getValue(j));
+            }
+            newTable.columns.add(newColumn);
+        }
+        return newTable;
     }
 
     @Override

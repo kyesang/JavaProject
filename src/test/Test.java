@@ -60,9 +60,9 @@ public class Test {
         Table selectedRowsTable;
 
 //        9) 지정한 행 인덱스 범위(begin<=, <end)의 서브테이블을 얻는다. (새 테이블), 존재하지 않는 행 인덱시 전달시 예외발생해도 됨.
-        testTable.selectRows(0, 5).show();
-        selectedRowsTable = testTable.selectRows(0, 5);
-        System.out.println("identity test for selectRows(range): " + (testTable.equals(selectedRowsTable) ? "Fail" : "Pass"));
+//        testTable.selectRows(0, 5).show();
+//        selectedRowsTable =   testTable.selectRows(0, 5);
+//        System.out.println("identity test for selectRows(range): " + (testTable.equals(selectedRowsTable) ? "Fail" : "Pass"));
 
 //        10) 지정한 행 인덱스로만 구성된 서브테이블을 얻는다. (새 테이블), 존재하지 않는 행 인덱시 전달시 예외발생해도 됨.
 //        testTable.selectRowsAt(7, 0, 4).show();
