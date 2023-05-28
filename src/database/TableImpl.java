@@ -36,12 +36,37 @@ class TableImpl implements Table{
 
     }
 
+    void addColumn(Column column){
+        columns.add(column);
+    }
+
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        TableImpl table = (TableImpl) o;
-        return Objects.equals(tableName, table.tableName);
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+
+        TableImpl otherTable = (TableImpl) obj;
+
+        if (!tableName.equals(otherTable.tableName)) {
+            return false;
+        }
+
+        if (columns.size() != otherTable.columns.size()) {
+            return false;
+        }
+
+        for (int i = 0; i < columns.size(); i++) {
+            if (!columns.get(i).equals(otherTable.columns.get(i))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     @Override
@@ -218,10 +243,10 @@ class TableImpl implements Table{
     @Override
     public Table sort(int byIndexOfColumn, boolean isAscending, boolean isNullFirst) {
 
-        // 지정된 열을 기준으로 정렬하기 위해 해당 열을 가져옵니다.
+        // byIndexOfColumn 의 열 가져오기
         Column columnToSort = columns.get(byIndexOfColumn);
 
-        // 정렬에 사용할 임시 리스트를 생성합니다.
+        // 정렬에 사용할 임시 리스트를 생성
         ArrayList<String> tempValues = new ArrayList<>();
         for (int i = 0; i < columnToSort.count(); i++) {
             tempValues.add(columnToSort.getValue(i));

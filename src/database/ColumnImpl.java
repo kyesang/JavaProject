@@ -22,11 +22,11 @@ class ColumnImpl implements Column{
         return col.get(index);
     }
 
-    public void clear(){
+    void clear(){
         col.clear();
     }
 
-    public void addAll(ArrayList<String> values){
+    void addAll(ArrayList<String> values){
         col.addAll(values);
     }
 

@@ -70,7 +70,65 @@ public class Database {
      * @param byIndexOfColumn 정렬 기준 컬럼, 존재하지 않는 컬럼 인덱스 전달시 예외 발생시켜도 됨.
      */
     public static Table sort(Table table, int byIndexOfColumn, boolean isAscending, boolean isNullFirst) {
-        return null;
+        // 새로운 테이블을 생성합니다.
+        Table sortedTable = new TableImpl(table.getName());
+
+        // 지정된 열을 기준으로 정렬하기 위해 해당 열을 가져옵니다.
+        Column columnToSort = table.getColumn(byIndexOfColumn);
+
+        // 해당 열의 값을 담고 있는 리스트를 생성합니다.
+        List<String> columnValues = new ArrayList<>();
+        for (int i = 0; i < columnToSort.count(); i++) {
+            columnValues.add(columnToSort.getValue(i));
+        }
+
+        // 정렬 기준에 따라 비교자를 생성합니다.
+        Comparator<String> comparator = (value1, value2) -> {
+            if (isNullFirst) {
+                if (value1 == null && value2 == null) {
+                    return 0;
+                } else if (value1 == null) {
+                    return -1;
+                } else if (value2 == null) {
+                    return 1;
+                }
+            } else {
+                if (value1 == null && value2 == null) {
+                    return 0;
+                } else if (value1 == null) {
+                    return 1;
+                } else if (value2 == null) {
+                    return -1;
+                }
+            }
+
+            // 정렬 기준에 따라 비교합니다.
+            int result = value1.compareTo(value2);
+            return isAscending ? result : -result;
+        };
+
+        // 정렬된 인덱스를 저장할 리스트를 생성합니다.
+        List<Integer> sortedIndices = new ArrayList<>();
+        for (int i = 0; i < table.getRowCount(); i++) {
+            sortedIndices.add(i);
+        }
+
+        // 인덱스를 정렬 기준에 따라 정렬합니다.
+        sortedIndices.sort((index1, index2) -> comparator.compare(columnValues.get(index1), columnValues.get(index2)));
+
+        // 정렬된 인덱스를 기준으로 모든 열의 값을 재정렬합니다.
+        for (int i = 0; i < table.getColumnCount(); i++) {
+            Column column = table.getColumn(i);
+            ArrayList<String> values = new ArrayList<>();
+            for (int j = 0; j < table.getRowCount(); j++) {
+                values.add(column.getValue(sortedIndices.get(j)));
+            }
+            Column sortedColumn = new ColumnImpl(column.getHeader());
+            ((ColumnImpl) sortedColumn).addAll(values);
+            ((TableImpl) sortedTable).addColumn(sortedColumn);
+        }
+
+        return sortedTable;  // 새로운 정렬된 테이블을 반환합니다.
     }
 }
 
