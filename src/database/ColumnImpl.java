@@ -22,6 +22,14 @@ class ColumnImpl implements Column{
         return col.get(index);
     }
 
+    public void clear(){
+        col.clear();
+    }
+
+    public void addAll(ArrayList<String> values){
+        col.addAll(values);
+    }
+
     @Override
     public <T extends Number> T getValue(int index, Class<T> t) throws NumberFormatException{
         String s = col.get(index);
