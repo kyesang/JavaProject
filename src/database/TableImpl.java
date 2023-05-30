@@ -366,7 +366,42 @@ class TableImpl implements Table{
 
     @Override
     public Table innerJoin(Table rightTable, List<JoinColumn> joinColumns) {
-        return null;
+        TableImpl innerJoinTable = new TableImpl();
+        Table crossJoinTable = crossJoin(rightTable);
+        boolean[] compare = new boolean[crossJoinTable.getRowCount()];
+        Arrays.fill(compare, false);
+        for (JoinColumn joinColumn : joinColumns) {
+            int leftIndex = 0;
+            int rightIndex = 0;
+            for (int j = 0; j < getColumnCount(); j++) {
+                if (columns.get(j).getHeader().equals(joinColumn.getColumnOfThisTable()))
+                    leftIndex = j;
+            }
+            for (int j = 0; j < rightTable.getColumnCount(); j++) {
+                if (rightTable.getColumn(j).getHeader().equals(joinColumn.getColumnOfAnotherTable()))
+                    rightIndex = j + getColumnCount();
+            }
+
+            for (int j = 0; j < crossJoinTable.getRowCount(); j++) {
+                if (crossJoinTable.getColumn(leftIndex).getValue(j).equals(crossJoinTable.getColumn(rightIndex).getValue(j)))
+                    compare[j] = true;
+            }
+        }
+        for (int i =0; i< crossJoinTable.getRowCount(); i++){
+            System.out.print(compare[i] +" ");
+        }
+        ArrayList<Column> innerJoinList = new ArrayList<>();
+        for (int i =0 ; i<crossJoinTable.getColumnCount(); i++){
+            ColumnImpl column = new ColumnImpl(crossJoinTable.getColumn(i).getHeader());
+            for (int j= 0; j<crossJoinTable.getRowCount(); j++){
+                if (compare[j]){
+                    column.col.add(crossJoinTable.getColumn(i).getValue(j));
+                }
+            }
+            innerJoinList.add(column);
+        }
+        innerJoinTable.columns = innerJoinList;
+        return innerJoinTable;
     }
 
 
