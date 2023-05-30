@@ -369,7 +369,7 @@ class TableImpl implements Table{
         TableImpl innerJoinTable = new TableImpl();
         Table crossJoinTable = crossJoin(rightTable);
         boolean[] compare = new boolean[crossJoinTable.getRowCount()];
-        Arrays.fill(compare, false);
+        Arrays.fill(compare, true);
         for (JoinColumn joinColumn : joinColumns) {
             int leftIndex = 0;
             int rightIndex = 0;
@@ -383,12 +383,9 @@ class TableImpl implements Table{
             }
 
             for (int j = 0; j < crossJoinTable.getRowCount(); j++) {
-                if (crossJoinTable.getColumn(leftIndex).getValue(j).equals(crossJoinTable.getColumn(rightIndex).getValue(j)))
-                    compare[j] = true;
+                if (!crossJoinTable.getColumn(leftIndex).getValue(j).equals(crossJoinTable.getColumn(rightIndex).getValue(j)))
+                    compare[j] = false;
             }
-        }
-        for (int i =0; i< crossJoinTable.getRowCount(); i++){
-            System.out.print(compare[i] +" ");
         }
         ArrayList<Column> innerJoinList = new ArrayList<>();
         for (int i =0 ; i<crossJoinTable.getColumnCount(); i++){
