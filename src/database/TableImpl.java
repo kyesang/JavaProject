@@ -1,6 +1,7 @@
 package database;
 
 import java.io.*;  //내가 추가한거
+import java.lang.reflect.Array;
 import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Predicate;
@@ -339,13 +340,35 @@ class TableImpl implements Table{
 
     @Override
     public Table crossJoin(Table rightTable) {
-        return null;
+        ArrayList<Column> crossJoinList = new ArrayList<>();
+        TableImpl crossJoinedTable = new TableImpl(this.getName() + " x " + rightTable.getName());
+        for (int i =0 ;i < getColumnCount() ; i++){
+            ColumnImpl tempColumn = new ColumnImpl(tableName+"."+columns.get(i).getHeader());
+            for (int j =0;j<getRowCount(); j++){
+                for (int k = 0; k< rightTable.getRowCount(); k++){
+                    tempColumn.col.add(columns.get(i).getValue(j));
+                }
+            }
+            crossJoinList.add(tempColumn);
+        }
+        for (int k =0 ; k<rightTable.getColumnCount(); k++){
+            ColumnImpl tempColumn = new ColumnImpl(rightTable.getName()+ "." + ((TableImpl)rightTable).columns.get(k).getHeader());
+            for (int i =0 ; i < getRowCount(); i++){
+                for (int j=0; j<rightTable.getRowCount(); j++){
+                    tempColumn.col.add(((TableImpl)rightTable).columns.get(k).getValue(j));
+                }
+            }
+            crossJoinList.add(tempColumn);
+        }
+        crossJoinedTable.columns = crossJoinList;
+        return crossJoinedTable;
     }
 
     @Override
     public Table innerJoin(Table rightTable, List<JoinColumn> joinColumns) {
         return null;
     }
+
 
     @Override
     public Table outerJoin(Table rightTable, List<JoinColumn> joinColumns) {
