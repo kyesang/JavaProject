@@ -99,14 +99,14 @@ public class Test {
 //        crossJoined.show();
 
 ////        16) inner join
-        Table innerJoined = testTable.innerJoin(rightTable, List.of(new JoinColumn("author_id", "id")));
-        innerJoined.show();
+//        Table innerJoined = testTable.innerJoin(rightTable, List.of(new JoinColumn("author_id", "id")));
+//        innerJoined.show();
 
         rightTable = translators;
 
 //        17) outer join
-//        Table outerJoined = testTable.outerJoin(rightTable, List.of(new JoinColumn("translator_id", "id")));
-//        outerJoined.show();
+        Table outerJoined = testTable.outerJoin(rightTable, List.of(new JoinColumn("translator_id", "id")));
+        outerJoined.show();
 
 //        18) full outer join
 //        Table fullOuterJoined = testTable.fullOuterJoin(rightTable, List.of(new JoinColumn("translator_id", "id")));

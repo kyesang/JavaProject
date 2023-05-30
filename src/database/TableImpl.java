@@ -403,7 +403,53 @@ class TableImpl implements Table{
 
     @Override
     public Table outerJoin(Table rightTable, List<JoinColumn> joinColumns) {
-        return null;
+        TableImpl outerJoinTable = new TableImpl();
+        Table crossJoinTable = crossJoin(rightTable);
+        int[] compare = new int[crossJoinTable.getRowCount()];
+        Arrays.fill(compare, 1);
+        for (JoinColumn joinColumn : joinColumns) {
+            int leftIndex = 0;
+            int rightIndex = 0;
+            for (int j = 0; j < getColumnCount(); j++) {
+                if (columns.get(j).getHeader().equals(joinColumn.getColumnOfThisTable()))
+                    leftIndex = j;
+            }
+            for (int j = 0; j < rightTable.getColumnCount(); j++) {
+                if (rightTable.getColumn(j).getHeader().equals(joinColumn.getColumnOfAnotherTable()))
+                    rightIndex = j + getColumnCount();
+            }
+
+            for (int j = 0; j < crossJoinTable.getRowCount(); j++) {
+                if (crossJoinTable.getColumn(leftIndex).getValue(j)==null || crossJoinTable.getColumn(rightIndex).getValue(j)==null)
+                    compare[j] = -1;
+                else if (!crossJoinTable.getColumn(leftIndex).getValue(j).equals(crossJoinTable.getColumn(rightIndex).getValue(j)))
+                    compare[j] = 0;
+            }
+        }
+
+        ArrayList<Column> outerJoinList = new ArrayList<>();
+        for (int i =0 ; i<crossJoinTable.getColumnCount(); i++){
+            ColumnImpl column = new ColumnImpl(crossJoinTable.getColumn(i).getHeader());
+            for (int j= 0; j<crossJoinTable.getRowCount(); j++){
+                if (compare[j]==1){
+                    column.col.add(crossJoinTable.getColumn(i).getValue(j));
+                }
+            }
+            for (int j = 0; j< crossJoinTable.getRowCount(); j++){
+                if (compare[j] == -1){
+                    if (i<getColumnCount()) {
+                        column.col.add(crossJoinTable.getColumn(i).getValue(j));
+                        j=j+4;
+                    }
+                    else {
+                        column.col.add(null);
+                    }
+                }
+            }
+            outerJoinList.add(column);
+        }
+        outerJoinTable.columns = outerJoinList;
+        return outerJoinTable;
     }
 
     @Override
