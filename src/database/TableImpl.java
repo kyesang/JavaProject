@@ -439,10 +439,11 @@ class TableImpl implements Table{
                 if (compare[j] == -1){
                     if (i<getColumnCount()) {
                         column.col.add(crossJoinTable.getColumn(i).getValue(j));
-                        j=j+4;
+                        j=j+ rightTable.getRowCount()-1;
                     }
                     else {
                         column.col.add(null);
+                        j=j+rightTable.getRowCount()-1;
                     }
                 }
             }
@@ -454,6 +455,67 @@ class TableImpl implements Table{
 
     @Override
     public Table fullOuterJoin(Table rightTable, List<JoinColumn> joinColumns) {
-        return null;
+        TableImpl fullOuterJoinTable = new TableImpl();
+        Table crossJoinTable = crossJoin(rightTable);
+        int[] compare = new int[crossJoinTable.getRowCount()];
+        boolean[] rightCompare = new boolean[rightTable.getRowCount()];
+        Arrays.fill(rightCompare,false);
+        Arrays.fill(compare, 1);
+        for (JoinColumn joinColumn : joinColumns) {
+            int leftIndex = 0;
+            int rightIndex = 0;
+            for (int j = 0; j < getColumnCount(); j++) {
+                if (columns.get(j).getHeader().equals(joinColumn.getColumnOfThisTable()))
+                    leftIndex = j;
+            }
+            for (int j = 0; j < rightTable.getColumnCount(); j++) {
+                if (rightTable.getColumn(j).getHeader().equals(joinColumn.getColumnOfAnotherTable()))
+                    rightIndex = j + getColumnCount();
+            }
+
+            for (int j = 0; j < crossJoinTable.getRowCount(); j++) {
+                if (crossJoinTable.getColumn(leftIndex).getValue(j)==null || crossJoinTable.getColumn(rightIndex).getValue(j)==null)
+                    compare[j] = -1;
+                else if (!crossJoinTable.getColumn(leftIndex).getValue(j).equals(crossJoinTable.getColumn(rightIndex).getValue(j)))
+                    compare[j] = 0;
+            }
+        }
+
+        ArrayList<Column> fullOuterJoinList = new ArrayList<>();
+        for (int i =0 ; i<crossJoinTable.getColumnCount(); i++){
+            ColumnImpl column = new ColumnImpl(crossJoinTable.getColumn(i).getHeader());
+            for (int j= 0; j<crossJoinTable.getRowCount(); j++){
+                if (compare[j]==1){
+                    column.col.add(crossJoinTable.getColumn(i).getValue(j));
+                    rightCompare[j% rightTable.getRowCount()] = true;
+                }
+            }
+            for (int j = 0; j< crossJoinTable.getRowCount(); j++){
+                System.out.println(j);
+                if (compare[j] == -1 ){
+                    if (i<getColumnCount()) {
+                        column.col.add(crossJoinTable.getColumn(i).getValue(j));
+                        j=j+rightTable.getRowCount()-1;
+                    }
+                    else {
+                        column.col.add(null);
+                        j=j+rightTable.getRowCount()-1;
+                    }
+                }
+            }
+            for (int j=0; j<rightTable.getRowCount(); j++){
+                if (!rightCompare[j]){
+                    if (i<getColumnCount())
+                        column.col.add(null);
+                    else{
+                        column.col.add(rightTable.getColumn(i-getColumnCount()).getValue(j));
+                    }
+                }
+            }
+
+            fullOuterJoinList.add(column);
+        }
+        fullOuterJoinTable.columns = fullOuterJoinList;
+        return fullOuterJoinTable;
     }
 }
