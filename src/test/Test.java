@@ -116,7 +116,7 @@ public class Test {
 //        testTable.selectRowsBy("title", (String x) -> x.contains("Your")).show();
 //        testTable.selectRowsBy("author_id", (Integer x) -> x < 15).show();
 //        testTable.selectRowsBy("title", (String x) -> x.length() < 8).show();
-//        testTable.selectRowsBy("translator_id", (Object x) -> x == null).show();
+        testTable.selectRowsBy("translator_id", (Object x) -> x == null).show();
 //
 //        ****************************** test for Column ******************************
         int selectedColumnIndex;

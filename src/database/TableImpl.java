@@ -237,7 +237,45 @@ class TableImpl implements Table{
 
     @Override
     public <T> Table selectRowsBy(String columnName, Predicate<T> predicate) {
-        return null;
+        TableImpl selectRowsByTable = new TableImpl();
+        ArrayList<Column> selectRowsByList = new ArrayList<>();
+        int index = -1;
+        for (int i=0; i<getColumnCount(); i++){
+            if (columns.get(i).getHeader().equals(columnName)) {
+                index = i;
+                break;
+            }
+        }
+        if (index == -1){
+            System.out.println("해당하는 index가 존재하지 않습니다");
+            return null;
+        }
+        for (int i= 0; i<getColumnCount(); i++){
+            ColumnImpl column = new ColumnImpl(columns.get(i).getHeader());
+            for (int j =0; j<getRowCount(); j++){
+                Object value = columns.get(index).getValue(j);
+                try {
+                    if (predicate.test((T) value)) {
+                        if (i == index)
+                            column.col.add(columns.get(index).getValue(j));
+                        else
+                            column.col.add(columns.get(i).getValue(j));
+                    }
+                } catch (ClassCastException e){
+                    value = columns.get(index).getValue(j, Integer.class);
+                    if (predicate.test((T) value)) {
+                        if (i == index)
+                            column.col.add(columns.get(index).getValue(j));
+                        else
+                            column.col.add(columns.get(i).getValue(j));
+                    }
+                }
+            }
+            selectRowsByList.add(column);
+        }
+
+        selectRowsByTable.columns = selectRowsByList;
+        return selectRowsByTable;
     }
 
     @Override
