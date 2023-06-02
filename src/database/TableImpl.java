@@ -529,7 +529,6 @@ class TableImpl implements Table{
                 }
             }
             for (int j = 0; j< crossJoinTable.getRowCount(); j++){
-                System.out.println(j);
                 if (compare[j] == -1 ){
                     if (i<getColumnCount()) {
                         column.col.add(crossJoinTable.getColumn(i).getValue(j));
