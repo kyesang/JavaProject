@@ -48,7 +48,7 @@ public class Database {
             for (int i=0 ; i<info.length; i++){
                 try {
                     if (data[i].equals("")) ((ColumnImpl) (table.getColumn(i))).col.add(null);
-                    ((ColumnImpl) (table.getColumn(i))).col.add(data[i]);
+                    else ((ColumnImpl) (table.getColumn(i))).col.add(data[i]);
                 } catch (ArrayIndexOutOfBoundsException e ){ ((ColumnImpl) (table.getColumn(i))).col.add(null);}
             }
         }

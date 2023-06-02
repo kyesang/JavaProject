@@ -28,7 +28,7 @@ public class Test {
         Table testTable = books;
 
 //        4) 테이블 내용을 출력한다.
-//        testTable.show();
+        testTable.show();
 //        5) 테이블 요약 정보를 출력한다.
 //        testTable.describe();
 
@@ -109,8 +109,8 @@ public class Test {
 //        outerJoined.show();
 
 //        18) full outer join
-        Table fullOuterJoined = testTable.fullOuterJoin(rightTable, List.of(new JoinColumn("translator_id", "id")));
-        fullOuterJoined.show();
+//        Table fullOuterJoined = testTable.fullOuterJoin(rightTable, List.of(new JoinColumn("translator_id", "id")));
+//        fullOuterJoined.show();
 
 //        19) 조건식을 만족하는 행을 얻는다.
 //        testTable.selectRowsBy("title", (String x) -> x.contains("Your")).show();
