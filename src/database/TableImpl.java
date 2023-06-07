@@ -281,16 +281,13 @@ class TableImpl implements Table{
     @Override
     public Table sort(int byIndexOfColumn, boolean isAscending, boolean isNullFirst) {
 
-        // byIndexOfColumn 의 열 가져오기
         Column columnToSort = columns.get(byIndexOfColumn);
 
-        // 정렬에 사용할 임시 리스트를 생성
         ArrayList<String> tempValues = new ArrayList<>();
         for (int i = 0; i < columnToSort.count(); i++) {
             tempValues.add(columnToSort.getValue(i));
         }
 
-        // 정렬 기준에 따라 비교자를 생성합니다.
         Comparator<String> comparator = (value1, value2) -> {
             if (isNullFirst) {
                 if (value1 == null && value2 == null) {
@@ -310,25 +307,21 @@ class TableImpl implements Table{
                 }
             }
 
-            // 정렬 기준에 따라 비교합니다.
             int result = value1.compareTo(value2);
             return isAscending ? result : -result;
         };
 
-        // 정렬에 사용할 인덱스 배열을 생성합니다.
         int[] indices = new int[columnToSort.count()];
         for (int i = 0; i < indices.length; i++) {
             indices[i] = i;
         }
 
-        // 인덱스를 기준으로 정렬합니다.
         for (int i = 0; i < indices.length - 1; i++) {
             for (int j = i + 1; j < indices.length; j++) {
                 String value1 = tempValues.get(indices[i]);
                 String value2 = tempValues.get(indices[j]);
 
                 if (comparator.compare(value1, value2) > 0) {
-                    // 인덱스를 교환합니다.
                     int temp = indices[i];
                     indices[i] = indices[j];
                     indices[j] = temp;
@@ -336,7 +329,6 @@ class TableImpl implements Table{
             }
         }
 
-        // 모든 열을 재정렬합니다.
         for (int i = 0; i < columns.size(); i++) {
             ColumnImpl column = (ColumnImpl)columns.get(i);
             ArrayList<String> sortedValues = new ArrayList<>();
@@ -347,7 +339,7 @@ class TableImpl implements Table{
             column.addAll(sortedValues);
         }
 
-        return this;  // 원본 테이블을 반환합니다.
+        return this;
     }
 
 
